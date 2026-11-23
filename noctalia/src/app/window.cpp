@@ -456,7 +456,7 @@ void tandem::Window::build() {
   static_cast<Label*>(sidebarHeader->children().back().get())->setFontWeight(FontWeight::SemiBold);
   static_cast<Label*>(sidebarHeader->children().back().get())->setFlexGrow(1);
   sidebarHeader->addChild(rows::glyphButton("refresh", "Refresh (F5)", [this] { run(Command::Refresh); }));
-  auto menu = rows::glyphButton("menu-2", "Menu (F10)", [this] {
+  auto menu = rows::glyphButton("dots-vertical", "Menu (F10)", [this] {
     if (std::chrono::steady_clock::now() - m_menuClosedAt > kMenuReopenGuard) {
       showMenu();
     }
