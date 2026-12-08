@@ -192,6 +192,9 @@ void Flex::setMirrorInRtl(bool mirror) {
 }
 
 void Flex::setPadding(float top, float right, float bottom, float left) {
+  if (m_paddingTop == top && m_paddingRight == right && m_paddingBottom == bottom && m_paddingLeft == left) {
+    return;
+  }
   m_paddingTop = top;
   m_paddingRight = right;
   m_paddingBottom = bottom;
@@ -225,6 +228,14 @@ void Flex::setRadius(float radius) {
   auto style = m_background->style();
   style.radius = radius;
   m_background->setStyle(style);
+}
+
+void Flex::clearRadius() {
+  if (m_background != nullptr) {
+    auto style = m_background->style();
+    style.radius = 0.0F;
+    m_background->setStyle(style);
+  }
 }
 
 void Flex::setRadii(const Radii& radii) {

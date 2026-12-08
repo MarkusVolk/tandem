@@ -1,4 +1,6 @@
 #include "pages/sms_page.h"
+#include "render/core/image_decoder.h"
+#include "render/core/texture_manager.h"
 
 #include "ui/builders.h"
 #include "ui/controls/image.h"
@@ -266,7 +268,12 @@ void tandem::SmsConversationPage::rebuild(Renderer& renderer) {
         image->setFit(ImageFit::Contain);
         image->setSize(160.0F, 120.0F);
         image->setStyleRadius(Style::radiusMd);
-        image->setSourceBytes(renderer, thumbnail.data(), thumbnail.size());
+        if (auto decoded = decodeRasterImage(thumbnail.data(), thumbnail.size())) {
+          image->setSourceRaw(
+              renderer, decoded->pixels.data(), decoded->pixels.size(), decoded->width, decoded->height,
+              decoded->width * 4, PixmapFormat::RGBA
+          );
+        }
         button->addChild(std::move(image));
       }
     }

@@ -28,7 +28,6 @@ enum class ButtonVariant : std::uint8_t {
   Outline,
   Ghost,
   Tab,
-  TabActive,
 };
 
 class Button : public Flex {
@@ -85,6 +84,10 @@ public:
   void setTabStop(bool tabStop);
   void setKeyboardFocusHint(bool hint);
 
+  // Follow the shared close-button setting: hide while Style::closeButtonsEnabled() is false and
+  // subscribe to Style::closeButtonsChanged(), so it can disappear or reappear without a rebuild.
+  void setFollowsCloseButtons(bool follows);
+
   // Call after layout() to sync InputArea bounds
   void updateInputArea();
 
@@ -94,6 +97,7 @@ public:
   bool hovered() const noexcept;
   bool pressed() const noexcept;
   bool enabled() const noexcept { return m_enabled; }
+  bool selected() const noexcept { return m_selected; }
   ButtonVariant variant() const noexcept { return m_variant; }
 
   static ButtonPalette defaultPalette(ButtonVariant variant);
@@ -105,6 +109,9 @@ private:
   void applyVariant();
   void applyVisualState();
   float effectiveBorderWidth() const noexcept;
+  bool showsFocus() const noexcept;
+  bool showsFocusRing() const noexcept;
+  void refreshFocusVisual();
   void resolveVisualStateColors(Color& bg, Color& border, Color& label) const;
   void doLayout(Renderer& renderer) override;
   LayoutSize doMeasure(Renderer& renderer, const LayoutConstraints& constraints) override;
@@ -157,6 +164,7 @@ private:
   bool m_visualStateInitialized = false;
   Signal<>::ScopedConnection m_paletteConn;
   Signal<>::ScopedConnection m_buttonBordersConn;
+  Signal<>::ScopedConnection m_closeButtonConn;
 };
 
 class Renderer;

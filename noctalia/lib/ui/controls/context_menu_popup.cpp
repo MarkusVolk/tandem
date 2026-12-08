@@ -55,7 +55,7 @@ void ContextMenuPopup::open(ContextMenuPopupRequest request) {
         measureScale = out->configuredScale();
       }
     }
-    ScaledRenderer measureRenderer(m_renderContext, measureScale);
+    ScaledRenderer measureRenderer(m_renderContext, measureScale, request.textScale);
     menuWidth = ContextMenuControl::preferredWidth(measureRenderer, request.entries, contentScale);
     if (request.maxMenuWidth > 0.0F) {
       menuWidth = std::min(menuWidth, request.maxMenuWidth);
@@ -104,6 +104,7 @@ void ContextMenuPopup::open(ContextMenuPopupRequest request) {
 
   m_surface = std::make_unique<PopupSurface>(m_wayland);
   m_surface->setRenderContext(&m_renderContext);
+  m_surface->renderTarget().setTextScale(request.textScale);
 
   auto* self = this;
 
@@ -395,6 +396,8 @@ void ContextMenuPopup::onKeyboardEvent(const KeyboardEvent& event) {
   if (m_menu == nullptr) {
     return;
   }
+  // A key press may have just entered keyboard modality: redraw so the highlight shows as focus.
+  m_menu->setHighlightedIndex(m_menu->highlightedIndex());
 
   if (KeybindMatcher::matches(KeybindAction::Down, sym, modifiers)) {
     if (m_menu->moveHighlight(1)) {

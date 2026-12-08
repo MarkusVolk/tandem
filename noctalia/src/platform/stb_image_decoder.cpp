@@ -19,11 +19,17 @@
 namespace {
   class StbImageDecoder final : public ImageDecoder {
   public:
-    std::expected<DecodedRasterImage, std::string> decode(const std::uint8_t* data, std::size_t size) override {
+    std::expected<DecodedRasterImage, std::string>
+    decode(const std::uint8_t* data, std::size_t size, std::size_t maxPixels) override {
       if (size > static_cast<std::size_t>(INT_MAX)) {
         return std::unexpected("image too large");
       }
       int width = 0, height = 0, channels = 0;
+      if (maxPixels > 0
+          && stbi_info_from_memory(data, static_cast<int>(size), &width, &height, &channels) != 0
+          && static_cast<std::size_t>(width) * static_cast<std::size_t>(height) > maxPixels) {
+        return std::unexpected("image too large");
+      }
       stbi_uc* pixels = stbi_load_from_memory(data, static_cast<int>(size), &width, &height, &channels, 4);
       if (pixels == nullptr) {
         return std::unexpected(stbi_failure_reason() ? stbi_failure_reason() : "cannot decode the image");
@@ -42,7 +48,7 @@ namespace {
         return std::unexpected(path + ": cannot be read");
       }
       const std::vector<std::uint8_t> data((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-      auto image = decode(data.data(), data.size());
+      auto image = decode(data.data(), data.size(), 0);
       if (!image) {
         return std::unexpected(image.error());
       }
