@@ -3,7 +3,7 @@
 tandem-noctalia is built on the UI library of [Noctalia](https://github.com/noctalia-dev/noctalia)
 and borrows application plumbing from [Luciole](https://github.com/noctalia-dev/luciole) and
 [Plume](https://github.com/MarkusVolk/plume). Noctalia and Luciole are MIT licensed,
-Copyright (c) 2026 noctalia-dev; see `LICENSE.noctalia`.
+Copyright (c) 2026 Noctalia Authors and Copyright (c) 2026 Luciole Authors; see `LICENSE.noctalia`.
 
 - `lib/` is an unchanged copy of Noctalia's `lib/` (without `third_party/`), refreshed with
   `tools/sync-lib.sh`. Changes to it belong upstream.
